@@ -1,0 +1,23 @@
+{
+  "lrc": "[00:05.00]逐字",
+  "lines": [
+    {
+      "start": 5,
+      "duration": 2,
+      "text": "逐字",
+      "words": [
+        {
+          "text": "逐",
+          "start": 5,
+          "duration": 1
+        },
+        {
+          "text": "字",
+          "start": 6,
+          "duration": 1
+        }
+      ],
+      "translation": "Word by word"
+    }
+  ]
+}

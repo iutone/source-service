@@ -1,0 +1,14 @@
+{
+  "comments": [
+    {
+      "id": "c1",
+      "authorName": "听众",
+      "isAuthorMember": false,
+      "text": "好听",
+      "likeCount": 3,
+      "replyCount": 1,
+      "date": "2026-11-20T08:00:00.000Z"
+    }
+  ],
+  "total": 1
+}

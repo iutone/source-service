@@ -1,0 +1,8 @@
+{
+  "stream": {
+    "url": "https://cdn.example.com/ep1.m4a",
+    "quality": "high",
+    "duration": 1200,
+    "introDuration": 15
+  }
+}

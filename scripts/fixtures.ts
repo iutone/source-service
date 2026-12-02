@@ -7,7 +7,7 @@ import { writeFixtures } from './fixtures-lib.ts'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const count = await writeFixtures(join(root, 'packages/protocol/fixtures'))
 execFileSync(join(root, 'node_modules/.bin/ts-json-schema-generator'), [
-  '--path', join(root, 'packages/protocol/src/types.ts'),
+  '--path', join(root, 'packages/protocol/src/*.ts'),
   '--tsconfig', join(root, 'tsconfig.json'),
   '--type', '*',
   '--expose', 'export',

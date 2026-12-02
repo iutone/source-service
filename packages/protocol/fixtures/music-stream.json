@@ -1,0 +1,27 @@
+{
+  "results": [
+    {
+      "stream": {
+        "trackID": "t1",
+        "url": "https://cdn.example.com/t1.mp3",
+        "quality": "lossless",
+        "expiresAt": "2026-11-29T12:00:00.000Z"
+      }
+    },
+    {
+      "stream": {
+        "trackID": "t2",
+        "url": "https://cdn.example.com/preview/t2.mp3",
+        "quality": "preview",
+        "previewRange": [
+          30,
+          60
+        ]
+      }
+    },
+    {
+      "unavailable": "notAvailable",
+      "message": "版权原因不能播放"
+    }
+  ]
+}

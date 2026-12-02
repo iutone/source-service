@@ -24,6 +24,8 @@ import { LoginSessions } from './login.ts'
 import { ExitPool } from './exits.ts'
 import { MediaGateway, contentTypeOf, serveFile } from './media.ts'
 import type { Ctx, DrmModule, Logger, SourcePlugin } from './plugin.ts'
+import { isAudioPlugin, type AudioSourcePlugin } from './audioPlugin.ts'
+import { audioSourceManifest, registerAudioRoutes } from './audioRoutes.ts'
 import { RequestLog } from './requestLog.ts'
 import { KeyValueStore } from './store.ts'
 import { YtDlp } from './ytdlp.ts'
@@ -33,7 +35,8 @@ export interface ServerOptions {
   name: string
   dataDir: string
   /** `visibility` 省略为 `discoverable`（SERVER.md §3.4）。 */
-  sources: { id: string; plugin: SourcePlugin; visibility?: SourceVisibility }[]
+  /** 视频源与音频源（`kind: 'music' | 'audiobook'`，AUDIO.md）共用一个 id 空间。 */
+  sources: { id: string; plugin: SourcePlugin | AudioSourcePlugin; visibility?: SourceVisibility }[]
   version?: string
   allowedHosts?: string[]
   ytdlp?: YtDlp
@@ -97,7 +100,7 @@ export async function createServer(options: ServerOptions): Promise<SourceServer
     for (const method of [route.method].flat()) routes.push(`${method} ${route.url}`)
   })
 
-  const sources = new Map<string, { plugin: SourcePlugin; visibility: SourceVisibility; store: KeyValueStore; log: Logger }>()
+  const sources = new Map<string, SourceEntry>()
   for (const { id, plugin, visibility } of options.sources) {
     if (!SOURCE_ID.test(id)) throw new Error(`源 id 只能是 [a-z0-9-]{1,24}：${id}`)
     if (sources.has(id)) throw new Error(`重复的源 id：${id}`)
@@ -167,14 +170,27 @@ export async function createServer(options: ServerOptions): Promise<SourceServer
 
   // MARK: 辅助
 
-  function source(request: FastifyRequest) {
+  /** 路由的源：`/sources/:source` 只认视频源，`/audio/:source` 只认音频源，账号路由两边都认。 */
+  function anySource(request: FastifyRequest) {
     const id = (request.params as { source: string }).source
     const entry = sources.get(id)
     if (!entry) throw notFound('源')
     return { id, ...entry }
   }
 
-  function context(request: FastifyRequest, entry: ReturnType<typeof source>, signal?: AbortSignal): Ctx {
+  function source(request: FastifyRequest) {
+    const entry = anySource(request)
+    if (isAudioPlugin(entry.plugin)) throw notFound('源')
+    return entry as typeof entry & { plugin: SourcePlugin }
+  }
+
+  function audioSource(request: FastifyRequest) {
+    const entry = anySource(request)
+    if (!isAudioPlugin(entry.plugin)) throw notFound('源')
+    return entry as typeof entry & { plugin: AudioSourcePlugin }
+  }
+
+  function context(request: FastifyRequest, entry: { id: string; store: KeyValueStore; log: Logger }, signal?: AbortSignal): Ctx {
     return { sourceId: entry.id, store: entry.store, media, ytdlp, exits, log: entry.log, signal: signal ?? disconnectSignal(request) }
   }
 
@@ -201,9 +217,8 @@ export async function createServer(options: ServerOptions): Promise<SourceServer
     throw badRequest('target 应为 show:<id> 或 video:<id>')
   }
 
-  async function sourceManifest(id: string, entry: ReturnType<typeof source>, request: FastifyRequest): Promise<SourceManifest> {
+  async function accountManifest(entry: ReturnType<typeof anySource>, ctx: Ctx): Promise<SourceManifest['account']> {
     const { plugin } = entry
-    const ctx = context(request, entry)
     let account: SourceManifest['account'] = { login: [], requiredFor: 'nothing', loggedIn: false }
     if (plugin.account) {
       let state: { loggedIn: boolean; profile?: SourceManifest['account']['profile'] } = { loggedIn: false }
@@ -220,9 +235,21 @@ export async function createServer(options: ServerOptions): Promise<SourceServer
         webLogin: plugin.account.webLogin,
       }
     }
+    return account
+  }
+
+  function brandOf(id: string, plugin: SourcePlugin | AudioSourcePlugin, prefix: 'sources' | 'audio') {
     const brand = { ...plugin.info.brand }
-    if (!brand.logo && plugin.info.assets?.logo) brand.logo = `${BASE_PATH}/sources/${id}/assets/logo`
-    if (!brand.tabIcon && plugin.info.assets?.tabIcon) brand.tabIcon = `${BASE_PATH}/sources/${id}/assets/tabIcon`
+    if (!brand.logo && plugin.info.assets?.logo) brand.logo = `${BASE_PATH}/${prefix}/${id}/assets/logo`
+    if (!brand.tabIcon && plugin.info.assets?.tabIcon) brand.tabIcon = `${BASE_PATH}/${prefix}/${id}/assets/tabIcon`
+    return brand
+  }
+
+  async function sourceManifest(id: string, entry: ReturnType<typeof source>, request: FastifyRequest): Promise<SourceManifest> {
+    const { plugin } = entry
+    const ctx = context(request, entry)
+    const account = await accountManifest(entry, ctx)
+    const brand = brandOf(id, plugin, 'sources')
     // 首页与置顶频道放进 manifest（§3.1）：App 打开这个源时就要，不能等 feed/channels。
     let layout: Pick<Features['feed'], 'home' | 'pinned'> = {}
     if (plugin.feed) {
@@ -271,6 +298,10 @@ export async function createServer(options: ServerOptions): Promise<SourceServer
   async function manifest(request: FastifyRequest): Promise<Manifest> {
     // 不等 yt-dlp：慢的机器上 `yt-dlp --version` 要十几秒，App 读 manifest 的超时只有 5 秒。
     const version = ytdlp.peekVersion()
+    const all = (request.query as { all?: string }).all === '1'
+    const listed = (audio: boolean) => [...sources.entries()]
+      .filter(([, entry]) => isAudioPlugin(entry.plugin) === audio && (entry.visibility !== 'hidden' || all))
+    const audio = listed(true)
     return {
       protocol: PROTOCOL_VERSION,
       server: {
@@ -281,9 +312,14 @@ export async function createServer(options: ServerOptions): Promise<SourceServer
         components: version ? { 'yt-dlp': version } : undefined,
       },
       // 隐藏的源不列出（调试页用 `?all=1` 看全部）；它的接口照常可用。
-      sources: await Promise.all([...sources.keys()]
-        .filter((id) => sources.get(id)!.visibility !== 'hidden' || (request.query as { all?: string }).all === '1')
-        .map((id) => sourceManifest(id, { id, ...sources.get(id)! }, request))),
+      sources: await Promise.all(listed(false).map(([id, entry]) => sourceManifest(id, { id, ...entry } as ReturnType<typeof source>, request))),
+      audioSources: audio.length > 0
+        ? await Promise.all(audio.map(async ([id, entry]) => {
+            const plugin = entry.plugin as AudioSourcePlugin
+            const ctx = context(request, { id, ...entry })
+            return audioSourceManifest(id, plugin, entry.visibility, brandOf(id, plugin, 'audio'), await accountManifest({ id, ...entry }, ctx), ctx)
+          }))
+        : undefined,
     }
   }
 
@@ -297,65 +333,68 @@ export async function createServer(options: ServerOptions): Promise<SourceServer
     return manifest(request)
   })
 
-  app.get(`${S}/assets/:name`, async (request, reply) => {
-    const entry = source(request)
-    const name = (request.params as { name: string }).name
-    const path = entry.plugin.info.assets?.[name]
-    if (!path) throw notFound('资源')
-    reply.header('cache-control', 'max-age=86400')
-    serveFile(path, contentTypeOf(path), request, reply)
-    return reply
-  })
+  // 资源、账号与登录（§5.1）：视频源 `/sources/:source`，音频源 `/audio/:source`，同一套。
+  for (const [S, lookup] of [[`${P}/sources/:source`, source], [`${P}/audio/:source`, audioSource]] as const) {
+    app.get(`${S}/assets/:name`, async (request, reply) => {
+      const entry = lookup(request)
+      const name = (request.params as { name: string }).name
+      const path = entry.plugin.info.assets?.[name]
+      if (!path) throw notFound('资源')
+      reply.header('cache-control', 'max-age=86400')
+      serveFile(path, contentTypeOf(path), request, reply)
+      return reply
+    })
 
-  // 账号与登录（§5.1）
-  app.get(`${S}/account`, async (request) => {
-    const entry = source(request)
-    if (!entry.plugin.account) return { loggedIn: false }
-    return entry.plugin.account.state(context(request, entry))
-  })
+    // 账号与登录（§5.1）
+    app.get(`${S}/account`, async (request) => {
+      const entry = lookup(request)
+      if (!entry.plugin.account) return { loggedIn: false }
+      return entry.plugin.account.state(context(request, entry))
+    })
 
-  app.post(`${S}/account/logout`, async (request, reply) => {
-    const entry = source(request)
-    await requiredModule(entry.plugin.account, '登录').logout(context(request, entry))
-    reply.code(204)
-  })
+    app.post(`${S}/account/logout`, async (request, reply) => {
+      const entry = lookup(request)
+      await requiredModule(entry.plugin.account, '登录').logout(context(request, entry))
+      reply.code(204)
+    })
 
-  app.post(`${S}/login/start`, async (request) => {
-    const entry = source(request)
-    const account = requiredModule(entry.plugin.account, '登录')
-    const method = body<{ method?: LoginMethod }>(request).method ?? account.methods[0]
-    if (!account.begin || !account.methods.includes(method) || method === 'webCookie') throw badRequest(`不支持的登录方式：${method}`)
-    const begin = account.begin.bind(account)
-    return logins.start(entry.id, (signal) => begin(method, context(request, entry, signal)))
-  })
+    app.post(`${S}/login/start`, async (request) => {
+      const entry = lookup(request)
+      const account = requiredModule(entry.plugin.account, '登录')
+      const method = body<{ method?: LoginMethod }>(request).method ?? account.methods[0]
+      if (!account.begin || !account.methods.includes(method) || method === 'webCookie') throw badRequest(`不支持的登录方式：${method}`)
+      const begin = account.begin.bind(account)
+      return logins.start(entry.id, (signal) => begin(method, context(request, entry, signal)))
+    })
 
-  app.get(`${S}/login/:loginId`, async (request) => {
-    const entry = source(request)
-    const { loginId } = request.params as { loginId: string }
-    const q = query(request)
-    return logins.wait(entry.id, loginId, Number(q.after ?? -1), Number(q.wait ?? 0), disconnectSignal(request))
-  })
+    app.get(`${S}/login/:loginId`, async (request) => {
+      const entry = lookup(request)
+      const { loginId } = request.params as { loginId: string }
+      const q = query(request)
+      return logins.wait(entry.id, loginId, Number(q.after ?? -1), Number(q.wait ?? 0), disconnectSignal(request))
+    })
 
-  app.post(`${S}/login/:loginId/cancel`, async (request, reply) => {
-    const entry = source(request)
-    logins.cancel((request.params as { loginId: string }).loginId, entry.id)
-    reply.code(204)
-  })
+    app.post(`${S}/login/:loginId/cancel`, async (request, reply) => {
+      const entry = lookup(request)
+      logins.cancel((request.params as { loginId: string }).loginId, entry.id)
+      reply.code(204)
+    })
 
-  app.post(`${S}/login/cookie`, async (request) => {
-    const entry = source(request)
-    const account = requiredModule(entry.plugin.account, '登录')
-    if (!account.acceptCookies) throw badRequest('这个源不支持网页登录')
-    const input = body<{ cookies?: CookieInput[]; userAgent?: string }>(request)
-    if (!Array.isArray(input.cookies) || input.cookies.length === 0) throw badRequest('缺少 cookies')
-    try {
-      const profile = await account.acceptCookies(input.cookies, input.userAgent, context(request, entry))
-      return { step: { kind: 'completed', profile } }
-    } catch (error) {
-      const failure = toSourceError(error)
-      return { step: { kind: 'failed', message: failure.code === 'internal' ? '登录失败' : failure.message, restartable: true } }
-    }
-  })
+    app.post(`${S}/login/cookie`, async (request) => {
+      const entry = lookup(request)
+      const account = requiredModule(entry.plugin.account, '登录')
+      if (!account.acceptCookies) throw badRequest('这个源不支持网页登录')
+      const input = body<{ cookies?: CookieInput[]; userAgent?: string }>(request)
+      if (!Array.isArray(input.cookies) || input.cookies.length === 0) throw badRequest('缺少 cookies')
+      try {
+        const profile = await account.acceptCookies(input.cookies, input.userAgent, context(request, entry))
+        return { step: { kind: 'completed', profile } }
+      } catch (error) {
+        const failure = toSourceError(error)
+        return { step: { kind: 'failed', message: failure.code === 'internal' ? '登录失败' : failure.message, restartable: true } }
+      }
+    })
+  }
 
   // 首页与频道（§5.2）
   app.get(`${S}/feed/channels`, async (request) => {
@@ -619,6 +658,12 @@ export async function createServer(options: ServerOptions): Promise<SourceServer
     return resolution
   })
 
+  // 音频源（AUDIO.md §2.2）
+  registerAudioRoutes(app, `${P}/audio/:source`, {
+    source: audioSource,
+    context: (request, entry) => context(request, entry),
+  })
+
   // 媒体网关（§7）
   const mediaRoute = async (request: FastifyRequest, reply: FastifyReply) => {
     const params = request.params as { token: string; '*': string }
@@ -654,6 +699,8 @@ export async function createServer(options: ServerOptions): Promise<SourceServer
     },
   }
 }
+
+type SourceEntry = { plugin: SourcePlugin | AudioSourcePlugin; visibility: SourceVisibility; store: KeyValueStore; log: Logger }
 
 /** 插件的 DRM 模块：新的 `drm`，或旧的 `fairPlay` 包成只有 fairplay 的。 */
 function drmOf(plugin: SourcePlugin): DrmModule | undefined {

@@ -1,0 +1,120 @@
+{
+  "tracks": {
+    "items": [
+      {
+        "id": "t1",
+        "title": "示例歌曲 1",
+        "artists": [
+          {
+            "id": "ar1",
+            "name": "示例歌手"
+          }
+        ],
+        "album": {
+          "id": "al1",
+          "name": "示例专辑",
+          "artwork": {
+            "template": "https://img.example.com/cover/{size}/a1.jpg",
+            "sizes": [
+              150,
+              300,
+              800
+            ]
+          }
+        },
+        "duration": 181,
+        "qualities": [
+          "standard",
+          "high",
+          "lossless"
+        ],
+        "access": {
+          "isPlayable": true,
+          "isPreviewOnly": false,
+          "isMembersOnly": false,
+          "isUnavailable": false
+        },
+        "context": {
+          "mid": "mid1"
+        }
+      },
+      {
+        "id": "t2",
+        "title": "示例歌曲 2",
+        "artists": [
+          {
+            "id": "ar1",
+            "name": "示例歌手"
+          }
+        ],
+        "album": {
+          "id": "al1",
+          "name": "示例专辑",
+          "artwork": {
+            "template": "https://img.example.com/cover/{size}/a1.jpg",
+            "sizes": [
+              150,
+              300,
+              800
+            ]
+          }
+        },
+        "duration": 182,
+        "qualities": [
+          "standard",
+          "high",
+          "lossless"
+        ],
+        "access": {
+          "isPlayable": true,
+          "isPreviewOnly": false,
+          "isMembersOnly": true,
+          "isUnavailable": false
+        },
+        "context": {
+          "mid": "mid2"
+        },
+        "subtitle": "Live"
+      },
+      {
+        "id": "t3",
+        "title": "示例歌曲 3",
+        "artists": [
+          {
+            "id": "ar1",
+            "name": "示例歌手"
+          }
+        ],
+        "album": {
+          "id": "al1",
+          "name": "示例专辑",
+          "artwork": {
+            "template": "https://img.example.com/cover/{size}/a1.jpg",
+            "sizes": [
+              150,
+              300,
+              800
+            ]
+          }
+        },
+        "duration": 183,
+        "qualities": [
+          "standard",
+          "high",
+          "lossless"
+        ],
+        "access": {
+          "isPlayable": false,
+          "isPreviewOnly": false,
+          "isMembersOnly": false,
+          "isUnavailable": true
+        },
+        "context": {
+          "mid": "mid3"
+        }
+      }
+    ],
+    "hasMore": true,
+    "total": 9
+  }
+}

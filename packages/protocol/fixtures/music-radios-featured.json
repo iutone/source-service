@@ -1,0 +1,14 @@
+[
+  {
+    "id": "r1",
+    "title": "猜你喜欢",
+    "artwork": {
+      "template": "https://img.example.com/cover/{size}/a1.jpg",
+      "sizes": [
+        150,
+        300,
+        800
+      ]
+    }
+  }
+]

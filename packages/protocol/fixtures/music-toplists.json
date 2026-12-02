@@ -1,0 +1,24 @@
+[
+  {
+    "title": "官方榜",
+    "toplists": [
+      {
+        "id": "top1",
+        "title": "飙升榜",
+        "artwork": {
+          "template": "https://img.example.com/cover/{size}/a1.jpg",
+          "sizes": [
+            150,
+            300,
+            800
+          ]
+        },
+        "updateText": "每日更新",
+        "period": "2026-11-28",
+        "preview": [
+          "示例歌曲 1 - 示例歌手"
+        ]
+      }
+    ]
+  }
+]

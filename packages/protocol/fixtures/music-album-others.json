@@ -1,0 +1,23 @@
+[
+  {
+    "id": "al1",
+    "title": "示例专辑",
+    "artists": [
+      {
+        "id": "ar1",
+        "name": "示例歌手"
+      }
+    ],
+    "artwork": {
+      "template": "https://img.example.com/cover/{size}/a1.jpg",
+      "sizes": [
+        150,
+        300,
+        800
+      ]
+    },
+    "releaseDate": "2026-10-01",
+    "trackCount": 3,
+    "kind": "album"
+  }
+]

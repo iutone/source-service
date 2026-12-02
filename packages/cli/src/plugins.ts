@@ -2,14 +2,14 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { isAbsolute, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import type { Logger, SourceFactory, SourcePlugin } from '@iyt-source/kit'
+import type { AudioSourceFactory, AudioSourcePlugin, Logger, SourceFactory, SourcePlugin } from '@iyt-source/kit'
 
 /** 插件目录：`<数据目录>/plugins`，用 `iyt-source plugins add <包>` 装进去。 */
 export const pluginsDir = (dataDir: string) => join(dataDir, 'plugins')
 
 /** 先找数据目录里装的插件，再找随服务端带的（示例源 `@iyt-source/folder`）。 */
-export async function loadPlugin(spec: string, options: Record<string, unknown>, env: { dataDir: string; log: Logger }): Promise<SourcePlugin> {
-  let module: { default?: SourceFactory }
+export async function loadPlugin(spec: string, options: Record<string, unknown>, env: { dataDir: string; log: Logger }): Promise<SourcePlugin | AudioSourcePlugin> {
+  let module: { default?: SourceFactory | AudioSourceFactory }
   if (isAbsolute(spec)) {
     // 本地目录：按它 package.json 的 exports["."] / main 找入口。
     let entry = spec

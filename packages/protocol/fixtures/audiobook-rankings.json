@@ -1,0 +1,26 @@
+[
+  {
+    "id": "rk1",
+    "title": "热播榜",
+    "programs": [
+      {
+        "id": "pg1",
+        "title": "示例有声书",
+        "cover": {
+          "template": "https://img.example.com/book/{size}.jpg"
+        },
+        "anchor": {
+          "id": "an1",
+          "name": "示例主播"
+        },
+        "summary": "一本书",
+        "episodeCount": 120,
+        "playCount": 990000,
+        "status": "ongoing",
+        "isPaid": false,
+        "isMembersFree": true,
+        "category": "小说"
+      }
+    ]
+  }
+]

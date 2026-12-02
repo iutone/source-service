@@ -99,5 +99,94 @@
         ]
       }
     }
+  ],
+  "audioSources": [
+    {
+      "id": "samplemusic",
+      "name": "示例音乐",
+      "kind": "music",
+      "visibility": "auto",
+      "brand": {
+        "tint": "#E03C3C"
+      },
+      "status": {
+        "state": "ready"
+      },
+      "account": {
+        "login": [
+          "qr"
+        ],
+        "requiredFor": "play",
+        "loggedIn": false
+      },
+      "features": {
+        "kind": "music",
+        "discover": {
+          "toplists": true,
+          "categories": true,
+          "newReleases": true,
+          "artists": true
+        },
+        "search": {
+          "suggestions": true,
+          "kinds": [
+            "tracks",
+            "artists",
+            "albums",
+            "playlists"
+          ]
+        },
+        "lyrics": true,
+        "recommend": true,
+        "radio": true,
+        "library": {
+          "write": true
+        },
+        "listen": true,
+        "comments": true,
+        "qualities": [
+          "standard",
+          "high",
+          "lossless"
+        ]
+      }
+    },
+    {
+      "id": "samplebook",
+      "name": "示例有声书",
+      "kind": "audiobook",
+      "visibility": "discoverable",
+      "brand": {},
+      "status": {
+        "state": "ready"
+      },
+      "account": {
+        "login": [
+          "qr"
+        ],
+        "requiredFor": "nothing",
+        "loggedIn": false
+      },
+      "features": {
+        "kind": "audiobook",
+        "discover": {
+          "recommendations": true,
+          "rankings": true
+        },
+        "search": {
+          "suggestions": true,
+          "kinds": [
+            "programs",
+            "episodes",
+            "anchors"
+          ]
+        },
+        "library": {
+          "history": true,
+          "subscriptions": true
+        },
+        "progress": true
+      }
+    }
   ]
 }

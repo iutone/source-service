@@ -79,6 +79,404 @@
       ],
       "type": "object"
     },
+    "Album": {
+      "additionalProperties": false,
+      "properties": {
+        "artists": {
+          "items": {
+            "$ref": "#/definitions/ArtistRef"
+          },
+          "type": "array"
+        },
+        "artwork": {
+          "$ref": "#/definitions/Artwork"
+        },
+        "company": {
+          "type": "string"
+        },
+        "context": {
+          "$ref": "#/definitions/Context"
+        },
+        "genre": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/definitions/AlbumKind"
+        },
+        "releaseDate": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "trackCount": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "artists"
+      ],
+      "type": "object"
+    },
+    "AlbumDetail": {
+      "additionalProperties": false,
+      "properties": {
+        "album": {
+          "$ref": "#/definitions/Album"
+        },
+        "awards": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "discs": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "number": {
+                "type": "number"
+              },
+              "tracks": {
+                "items": {
+                  "$ref": "#/definitions/Track"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "number",
+              "tracks"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "featuredTrackIDs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "labels": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "language": {
+          "type": "string"
+        },
+        "recommendation": {
+          "type": "string"
+        },
+        "typeName": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "album",
+        "discs"
+      ],
+      "type": "object"
+    },
+    "AlbumKind": {
+      "enum": [
+        "album",
+        "single",
+        "ep",
+        "live"
+      ],
+      "type": "string"
+    },
+    "AlbumPage": {
+      "$ref": "#/definitions/MusicPage%3CAlbum%3E"
+    },
+    "AlbumRef": {
+      "additionalProperties": false,
+      "properties": {
+        "artwork": {
+          "$ref": "#/definitions/Artwork"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "type": "object"
+    },
+    "AnchorProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "avatar": {
+          "$ref": "#/definitions/Cover"
+        },
+        "followerCount": {
+          "type": "number"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "signature": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "type": "object"
+    },
+    "AnchorRef": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "type": "object"
+    },
+    "Artist": {
+      "additionalProperties": false,
+      "properties": {
+        "artwork": {
+          "$ref": "#/definitions/Artwork"
+        },
+        "context": {
+          "$ref": "#/definitions/Context"
+        },
+        "fanCount": {
+          "type": "number"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "type": "object"
+    },
+    "ArtistDetail": {
+      "additionalProperties": false,
+      "properties": {
+        "albumCount": {
+          "type": "number"
+        },
+        "albums": {
+          "items": {
+            "$ref": "#/definitions/Album"
+          },
+          "type": "array"
+        },
+        "artist": {
+          "$ref": "#/definitions/Artist"
+        },
+        "banner": {
+          "$ref": "#/definitions/Artwork"
+        },
+        "facts": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "value"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "members": {
+          "items": {
+            "$ref": "#/definitions/Artist"
+          },
+          "type": "array"
+        },
+        "otherName": {
+          "type": "string"
+        },
+        "similar": {
+          "items": {
+            "$ref": "#/definitions/Artist"
+          },
+          "type": "array"
+        },
+        "topTracks": {
+          "items": {
+            "$ref": "#/definitions/Track"
+          },
+          "type": "array"
+        },
+        "trackCount": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "artist",
+        "topTracks",
+        "albums",
+        "similar"
+      ],
+      "type": "object"
+    },
+    "ArtistPage": {
+      "$ref": "#/definitions/MusicPage%3CArtist%3E"
+    },
+    "ArtistRef": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "type": "object"
+    },
+    "Artwork": {
+      "additionalProperties": false,
+      "description": "`template` 里的 `{size}` 换成 `sizes` 中的一个；`sizes` 为空时 `template` 就是地址。",
+      "properties": {
+        "sizes": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "template": {
+          "$ref": "#/definitions/URLString"
+        }
+      },
+      "required": [
+        "template"
+      ],
+      "type": "object"
+    },
+    "AudioEpisode": {
+      "additionalProperties": false,
+      "properties": {
+        "access": {
+          "$ref": "#/definitions/EpisodeAccess"
+        },
+        "anchor": {
+          "$ref": "#/definitions/AnchorRef"
+        },
+        "cover": {
+          "$ref": "#/definitions/Cover"
+        },
+        "duration": {
+          "type": "number"
+        },
+        "id": {
+          "type": "string"
+        },
+        "isVideo": {
+          "type": "boolean"
+        },
+        "number": {
+          "type": "number"
+        },
+        "playCount": {
+          "type": "number"
+        },
+        "programID": {
+          "type": "string"
+        },
+        "programTitle": {
+          "type": "string"
+        },
+        "publishedAt": {
+          "$ref": "#/definitions/DateString"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "programID",
+        "title",
+        "duration",
+        "access",
+        "isVideo"
+      ],
+      "type": "object"
+    },
+    "AudioEpisodePage": {
+      "additionalProperties": false,
+      "properties": {
+        "episodes": {
+          "items": {
+            "$ref": "#/definitions/AudioEpisode"
+          },
+          "type": "array"
+        },
+        "order": {
+          "$ref": "#/definitions/EpisodeOrder"
+        },
+        "page": {
+          "type": "number"
+        },
+        "pageSize": {
+          "type": "number"
+        },
+        "totalCount": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "episodes",
+        "page",
+        "pageSize",
+        "totalCount",
+        "order"
+      ],
+      "type": "object"
+    },
     "AudioLanguage": {
       "additionalProperties": false,
       "properties": {
@@ -92,6 +490,308 @@
       "required": [
         "code",
         "name"
+      ],
+      "type": "object"
+    },
+    "AudioQuality": {
+      "enum": [
+        "preview",
+        "low",
+        "standard",
+        "high",
+        "lossless",
+        "hiRes",
+        "hiResSurround",
+        "master",
+        "spatial",
+        "spatialMultichannel"
+      ],
+      "type": "string"
+    },
+    "AudioSourceKind": {
+      "enum": [
+        "music",
+        "audiobook"
+      ],
+      "type": "string"
+    },
+    "AudioSourceManifest": {
+      "additionalProperties": false,
+      "properties": {
+        "account": {
+          "$ref": "#/definitions/AccountManifest"
+        },
+        "brand": {
+          "$ref": "#/definitions/Brand"
+        },
+        "features": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/MusicFeatures"
+            },
+            {
+              "$ref": "#/definitions/AudiobookFeatures"
+            }
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/definitions/AudioSourceKind"
+        },
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "additionalProperties": false,
+          "properties": {
+            "message": {
+              "type": "string"
+            },
+            "state": {
+              "$ref": "#/definitions/SourceState"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "type": "object"
+        },
+        "visibility": {
+          "$ref": "#/definitions/SourceVisibility"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "visibility",
+        "brand",
+        "status",
+        "account",
+        "features"
+      ],
+      "type": "object"
+    },
+    "AudiobookFeatures": {
+      "additionalProperties": false,
+      "properties": {
+        "discover": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "rankings": {
+                  "type": "boolean"
+                },
+                "recommendations": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "recommendations",
+                "rankings"
+              ],
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "const": "audiobook",
+          "type": "string"
+        },
+        "library": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "history": {
+                  "type": "boolean"
+                },
+                "subscriptions": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "history",
+                "subscriptions"
+              ],
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "progress": {
+          "type": "boolean"
+        },
+        "search": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "kinds": {
+                  "items": {
+                    "$ref": "#/definitions/AudiobookSearchKind"
+                  },
+                  "type": "array"
+                },
+                "suggestions": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "suggestions",
+                "kinds"
+              ],
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "discover",
+        "search",
+        "library",
+        "progress"
+      ],
+      "type": "object"
+    },
+    "AudiobookPage<AnchorProfile>": {
+      "additionalProperties": false,
+      "properties": {
+        "hasMore": {
+          "type": "boolean"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/definitions/AnchorProfile"
+          },
+          "type": "array"
+        },
+        "totalCount": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "items",
+        "hasMore"
+      ],
+      "type": "object"
+    },
+    "AudiobookPage<AudioEpisode>": {
+      "additionalProperties": false,
+      "properties": {
+        "hasMore": {
+          "type": "boolean"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/definitions/AudioEpisode"
+          },
+          "type": "array"
+        },
+        "totalCount": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "items",
+        "hasMore"
+      ],
+      "type": "object"
+    },
+    "AudiobookPage<Program>": {
+      "additionalProperties": false,
+      "properties": {
+        "hasMore": {
+          "type": "boolean"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/definitions/Program"
+          },
+          "type": "array"
+        },
+        "totalCount": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "items",
+        "hasMore"
+      ],
+      "type": "object"
+    },
+    "AudiobookSearchKind": {
+      "enum": [
+        "programs",
+        "episodes",
+        "anchors"
+      ],
+      "type": "string"
+    },
+    "AudiobookSearchResults": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "programs": {
+              "$ref": "#/definitions/AudiobookPage%3CProgram%3E"
+            }
+          },
+          "required": [
+            "programs"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "episodes": {
+              "$ref": "#/definitions/AudiobookPage%3CAudioEpisode%3E"
+            }
+          },
+          "required": [
+            "episodes"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "anchors": {
+              "$ref": "#/definitions/AudiobookPage%3CAnchorProfile%3E"
+            }
+          },
+          "required": [
+            "anchors"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "AudiobookSearchSuggestion": {
+      "additionalProperties": false,
+      "properties": {
+        "keyword": {
+          "type": "string"
+        },
+        "program": {
+          "$ref": "#/definitions/Program"
+        }
+      },
+      "required": [
+        "keyword"
       ],
       "type": "object"
     },
@@ -135,6 +835,25 @@
           "type": "string"
         }
       },
+      "type": "object"
+    },
+    "CategoryGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "categories": {
+          "items": {
+            "$ref": "#/definitions/MusicCategory"
+          },
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "categories"
+      ],
       "type": "object"
     },
     "Channel": {
@@ -336,6 +1055,21 @@
       ],
       "type": "string"
     },
+    "CommentTargetKind": {
+      "enum": [
+        "track",
+        "album",
+        "playlist",
+        "toplist"
+      ],
+      "type": "string"
+    },
+    "Context": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
     "CookieInput": {
       "additionalProperties": false,
       "properties": {
@@ -378,6 +1112,19 @@
       },
       "required": [
         "step"
+      ],
+      "type": "object"
+    },
+    "Cover": {
+      "additionalProperties": false,
+      "description": "`{size}` 由 App 按显示尺寸替换（100 / 180 / 290 / 640 / 1000）。",
+      "properties": {
+        "template": {
+          "$ref": "#/definitions/URLString"
+        }
+      },
+      "required": [
+        "template"
       ],
       "type": "object"
     },
@@ -497,6 +1244,189 @@
     "DateString": {
       "type": "string"
     },
+    "DiscoverContent": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "playlists": {
+              "items": {
+                "$ref": "#/definitions/Playlist"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "playlists"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "tracks": {
+              "items": {
+                "$ref": "#/definitions/Track"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "tracks"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "albums": {
+              "items": {
+                "$ref": "#/definitions/Album"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "albums"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "artists": {
+              "items": {
+                "$ref": "#/definitions/Artist"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "artists"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "shortcuts": {
+              "items": {
+                "$ref": "#/definitions/DiscoverShortcut"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "shortcuts"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "DiscoverSection": {
+      "additionalProperties": false,
+      "properties": {
+        "content": {
+          "$ref": "#/definitions/DiscoverContent"
+        },
+        "id": {
+          "type": "string"
+        },
+        "more": {
+          "enum": [
+            "recommendedPlaylists",
+            "newAlbums",
+            "newTracks"
+          ],
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "content"
+      ],
+      "type": "object"
+    },
+    "DiscoverShelf": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "$ref": "#/definitions/ProgramCategory"
+        },
+        "id": {
+          "type": "string"
+        },
+        "programs": {
+          "items": {
+            "$ref": "#/definitions/Program"
+          },
+          "type": "array"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "programs"
+      ],
+      "type": "object"
+    },
+    "DiscoverShortcut": {
+      "additionalProperties": false,
+      "properties": {
+        "badge": {
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "daily",
+            "generated"
+          ],
+          "type": "string"
+        },
+        "sample": {
+          "$ref": "#/definitions/Track"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "radio": {
+                  "$ref": "#/definitions/Radio"
+                }
+              },
+              "required": [
+                "radio"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "playlist": {
+                  "$ref": "#/definitions/Playlist"
+                }
+              },
+              "required": [
+                "playlist"
+              ],
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "type": "object"
+    },
     "DrmEndpoints": {
       "additionalProperties": false,
       "description": "一条加密流在某个 DRM 下怎么拿许可。同一份 cbcs 流可以有几种 DRM，客户端挑自己支持的那个。\n- `fairplay`：`certificate` 返回证书原始字节；`license` 收 SPC 原始字节、回 CKC 原始字节。content identifier 是 `skd://` 的主机部分。\n- `widevine`：`license` 收 Widevine 的 license request（challenge）原始字节、回 license 原始字节；没有 `certificate`。   播放列表里有 `#EXT-X-KEY:METHOD=SAMPLE-AES,URI=\"data:text/plain;base64,<PSSH>\",KEYFORMAT=\"urn:uuid:edef8ba9-79d6-4ace-a3c8-27dcd51d21ed\"`。",
@@ -571,6 +1501,30 @@
       ],
       "type": "object"
     },
+    "EpisodeAccess": {
+      "additionalProperties": false,
+      "properties": {
+        "isAuthorized": {
+          "type": "boolean"
+        },
+        "isPaid": {
+          "type": "boolean"
+        },
+        "isUnavailable": {
+          "type": "boolean"
+        },
+        "previewDuration": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "isAuthorized",
+        "previewDuration",
+        "isPaid",
+        "isUnavailable"
+      ],
+      "type": "object"
+    },
     "EpisodeList": {
       "additionalProperties": false,
       "properties": {
@@ -607,6 +1561,33 @@
       ],
       "type": "object"
     },
+    "EpisodeLocation": {
+      "additionalProperties": false,
+      "properties": {
+        "order": {
+          "$ref": "#/definitions/EpisodeOrder"
+        },
+        "page": {
+          "type": "number"
+        },
+        "pageSize": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "page",
+        "pageSize",
+        "order"
+      ],
+      "type": "object"
+    },
+    "EpisodeOrder": {
+      "enum": [
+        "ascending",
+        "descending"
+      ],
+      "type": "string"
+    },
     "EpisodeRange": {
       "additionalProperties": false,
       "properties": {
@@ -625,6 +1606,103 @@
         "cursor"
       ],
       "type": "object"
+    },
+    "EpisodeStream": {
+      "additionalProperties": false,
+      "properties": {
+        "duration": {
+          "type": "number"
+        },
+        "expiresAt": {
+          "$ref": "#/definitions/DateString"
+        },
+        "introDuration": {
+          "type": "number"
+        },
+        "isPreview": {
+          "type": "boolean"
+        },
+        "outroDuration": {
+          "type": "number"
+        },
+        "quality": {
+          "$ref": "#/definitions/EpisodeStreamQuality"
+        },
+        "url": {
+          "$ref": "#/definitions/URLString"
+        }
+      },
+      "required": [
+        "url",
+        "quality",
+        "duration"
+      ],
+      "type": "object"
+    },
+    "EpisodeStreamQuality": {
+      "enum": [
+        "low",
+        "standard",
+        "high"
+      ],
+      "type": "string"
+    },
+    "EpisodeStreamRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "episode": {
+          "$ref": "#/definitions/AudioEpisode"
+        },
+        "quality": {
+          "$ref": "#/definitions/EpisodeStreamQuality"
+        }
+      },
+      "required": [
+        "episode",
+        "quality"
+      ],
+      "type": "object"
+    },
+    "EpisodeStreamResponse": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "stream": {
+              "$ref": "#/definitions/EpisodeStream"
+            }
+          },
+          "required": [
+            "stream"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "message": {
+              "type": "string"
+            },
+            "unavailable": {
+              "$ref": "#/definitions/EpisodeUnavailableReason"
+            }
+          },
+          "required": [
+            "unavailable"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "EpisodeUnavailableReason": {
+      "enum": [
+        "requiresPurchase",
+        "requiresMembership",
+        "restricted",
+        "video",
+        "notFound"
+      ],
+      "type": "string"
     },
     "ErrorBody": {
       "additionalProperties": false,
@@ -1030,6 +2108,70 @@
       ],
       "type": "object"
     },
+    "LibraryOverview": {
+      "additionalProperties": false,
+      "properties": {
+        "albumCount": {
+          "type": "number"
+        },
+        "likedTracks": {
+          "$ref": "#/definitions/Playlist"
+        },
+        "playlistCount": {
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "LikeRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "liked": {
+          "type": "boolean"
+        },
+        "tracks": {
+          "items": {
+            "$ref": "#/definitions/Track"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "liked",
+        "tracks"
+      ],
+      "type": "object"
+    },
+    "LikedStates": {
+      "additionalProperties": false,
+      "properties": {
+        "states": {
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "states"
+      ],
+      "type": "object"
+    },
+    "LikedStatesRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "tracks": {
+          "items": {
+            "$ref": "#/definitions/Track"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "tracks"
+      ],
+      "type": "object"
+    },
     "LinkPatterns": {
       "additionalProperties": false,
       "properties": {
@@ -1072,6 +2214,89 @@
       },
       "required": [
         "url"
+      ],
+      "type": "object"
+    },
+    "ListenProgressRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "endedAt": {
+          "$ref": "#/definitions/DateString"
+        },
+        "episode": {
+          "$ref": "#/definitions/AudioEpisode"
+        },
+        "playedSeconds": {
+          "type": "number"
+        },
+        "position": {
+          "type": "number"
+        },
+        "startedAt": {
+          "$ref": "#/definitions/DateString"
+        }
+      },
+      "required": [
+        "episode",
+        "startedAt",
+        "endedAt",
+        "playedSeconds",
+        "position"
+      ],
+      "type": "object"
+    },
+    "ListenRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "duration": {
+          "type": "number"
+        },
+        "episodeID": {
+          "type": "string"
+        },
+        "episodeTitle": {
+          "type": "string"
+        },
+        "isVideo": {
+          "type": "boolean"
+        },
+        "listenedAt": {
+          "$ref": "#/definitions/DateString"
+        },
+        "position": {
+          "type": "number"
+        },
+        "program": {
+          "$ref": "#/definitions/Program"
+        }
+      },
+      "required": [
+        "program",
+        "episodeID",
+        "episodeTitle",
+        "position",
+        "duration",
+        "listenedAt"
+      ],
+      "type": "object"
+    },
+    "ListenRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "playedSeconds": {
+          "type": "number"
+        },
+        "startedAt": {
+          "$ref": "#/definitions/DateString"
+        },
+        "track": {
+          "$ref": "#/definitions/Track"
+        }
+      },
+      "required": [
+        "track",
+        "playedSeconds",
+        "startedAt"
       ],
       "type": "object"
     },
@@ -1194,9 +2419,91 @@
         }
       ]
     },
+    "LyricLine": {
+      "additionalProperties": false,
+      "properties": {
+        "duration": {
+          "type": "number"
+        },
+        "romanization": {
+          "type": "string"
+        },
+        "start": {
+          "description": "秒。",
+          "type": "number"
+        },
+        "text": {
+          "type": "string"
+        },
+        "translation": {
+          "type": "string"
+        },
+        "words": {
+          "description": "逐字：每个字 / 词的起点和时长（秒，整曲时间）。",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "duration": {
+                "type": "number"
+              },
+              "start": {
+                "type": "number"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text",
+              "start",
+              "duration"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "start",
+        "text"
+      ],
+      "type": "object"
+    },
+    "LyricsResponse": {
+      "additionalProperties": false,
+      "description": "歌词。`lines` 是解析好的逐行（可带逐字时间、翻译、罗马音），平台有逐字歌词时给它，App 直接用； 没有 `lines` 时 App 解析 `lrc`（LRC 文本），`translation` / `romanization` 是同样时间轴的另两份 LRC。",
+      "properties": {
+        "lines": {
+          "items": {
+            "$ref": "#/definitions/LyricLine"
+          },
+          "type": "array"
+        },
+        "lrc": {
+          "type": "string"
+        },
+        "romanization": {
+          "type": "string"
+        },
+        "translation": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "lrc"
+      ],
+      "type": "object"
+    },
     "Manifest": {
       "additionalProperties": false,
       "properties": {
+        "audioSources": {
+          "description": "音频源（docs/remote-source/AUDIO.md）；旧 App 不认识，忽略。没有音频源时省略。",
+          "items": {
+            "$ref": "#/definitions/AudioSourceManifest"
+          },
+          "type": "array"
+        },
         "minApp": {
           "description": "低于这个版本的 App 应提示升级。",
           "type": "string"
@@ -1237,6 +2544,30 @@
           "type": "number"
         }
       },
+      "type": "object"
+    },
+    "MaximumEpisodeQuality": {
+      "additionalProperties": false,
+      "properties": {
+        "quality": {
+          "$ref": "#/definitions/EpisodeStreamQuality"
+        }
+      },
+      "required": [
+        "quality"
+      ],
+      "type": "object"
+    },
+    "MaximumQuality": {
+      "additionalProperties": false,
+      "properties": {
+        "quality": {
+          "$ref": "#/definitions/AudioQuality"
+        }
+      },
+      "required": [
+        "quality"
+      ],
       "type": "object"
     },
     "MediaItem": {
@@ -1339,6 +2670,488 @@
       ],
       "type": "object"
     },
+    "MusicCategory": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "type": "object"
+    },
+    "MusicComment": {
+      "additionalProperties": false,
+      "properties": {
+        "authorAvatar": {
+          "$ref": "#/definitions/URLString"
+        },
+        "authorName": {
+          "type": "string"
+        },
+        "context": {
+          "$ref": "#/definitions/Context",
+          "description": "平台取回复要用的东西。"
+        },
+        "date": {
+          "$ref": "#/definitions/DateString"
+        },
+        "id": {
+          "type": "string"
+        },
+        "imageURLs": {
+          "items": {
+            "$ref": "#/definitions/URLString"
+          },
+          "type": "array"
+        },
+        "isAuthorMember": {
+          "type": "boolean"
+        },
+        "likeCount": {
+          "type": "number"
+        },
+        "location": {
+          "type": "string"
+        },
+        "replies": {
+          "items": {
+            "$ref": "#/definitions/MusicComment"
+          },
+          "type": "array"
+        },
+        "replyCount": {
+          "type": "number"
+        },
+        "text": {
+          "type": "string"
+        },
+        "trackTime": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "authorName",
+        "isAuthorMember",
+        "text",
+        "likeCount",
+        "replyCount"
+      ],
+      "type": "object"
+    },
+    "MusicCommentPage": {
+      "additionalProperties": false,
+      "properties": {
+        "comments": {
+          "items": {
+            "$ref": "#/definitions/MusicComment"
+          },
+          "type": "array"
+        },
+        "next": {
+          "type": "string"
+        },
+        "total": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "comments"
+      ],
+      "type": "object"
+    },
+    "MusicCommentsRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "order": {
+          "enum": [
+            "hot",
+            "latest"
+          ],
+          "type": "string"
+        },
+        "replyTo": {
+          "$ref": "#/definitions/MusicComment",
+          "description": "给出时取这条评论的回复。"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "track": {
+                  "$ref": "#/definitions/Track"
+                }
+              },
+              "required": [
+                "track"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "album": {
+                  "$ref": "#/definitions/Album"
+                }
+              },
+              "required": [
+                "album"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "playlist": {
+                  "$ref": "#/definitions/Playlist"
+                }
+              },
+              "required": [
+                "playlist"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "toplist": {
+                  "$ref": "#/definitions/Toplist"
+                }
+              },
+              "required": [
+                "toplist"
+              ],
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "required": [
+        "target",
+        "order"
+      ],
+      "type": "object"
+    },
+    "MusicFeatures": {
+      "additionalProperties": false,
+      "description": "有哪个模块就是 true / 对象，没有是 false / null；App 据此隐藏入口。",
+      "properties": {
+        "comments": {
+          "type": "boolean"
+        },
+        "discover": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "artists": {
+                  "type": "boolean"
+                },
+                "categories": {
+                  "type": "boolean"
+                },
+                "newReleases": {
+                  "type": "boolean"
+                },
+                "toplists": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "toplists",
+                "categories",
+                "newReleases",
+                "artists"
+              ],
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "const": "music",
+          "type": "string"
+        },
+        "library": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "write": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "write"
+              ],
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "listen": {
+          "type": "boolean"
+        },
+        "lyrics": {
+          "type": "boolean"
+        },
+        "qualities": {
+          "description": "这个源提供的音质（升序），App 的音质菜单只列这些。",
+          "items": {
+            "$ref": "#/definitions/AudioQuality"
+          },
+          "type": "array"
+        },
+        "radio": {
+          "type": "boolean"
+        },
+        "recommend": {
+          "type": "boolean"
+        },
+        "search": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "kinds": {
+                  "items": {
+                    "$ref": "#/definitions/MusicSearchKind"
+                  },
+                  "type": "array"
+                },
+                "suggestions": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "suggestions",
+                "kinds"
+              ],
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "discover",
+        "search",
+        "lyrics",
+        "recommend",
+        "radio",
+        "library",
+        "listen",
+        "comments",
+        "qualities"
+      ],
+      "type": "object"
+    },
+    "MusicPage<Album>": {
+      "additionalProperties": false,
+      "properties": {
+        "hasMore": {
+          "type": "boolean"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/definitions/Album"
+          },
+          "type": "array"
+        },
+        "total": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "items",
+        "hasMore"
+      ],
+      "type": "object"
+    },
+    "MusicPage<Artist>": {
+      "additionalProperties": false,
+      "properties": {
+        "hasMore": {
+          "type": "boolean"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/definitions/Artist"
+          },
+          "type": "array"
+        },
+        "total": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "items",
+        "hasMore"
+      ],
+      "type": "object"
+    },
+    "MusicPage<Playlist>": {
+      "additionalProperties": false,
+      "properties": {
+        "hasMore": {
+          "type": "boolean"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/definitions/Playlist"
+          },
+          "type": "array"
+        },
+        "total": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "items",
+        "hasMore"
+      ],
+      "type": "object"
+    },
+    "MusicPage<Track>": {
+      "additionalProperties": false,
+      "properties": {
+        "hasMore": {
+          "type": "boolean"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/definitions/Track"
+          },
+          "type": "array"
+        },
+        "total": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "items",
+        "hasMore"
+      ],
+      "type": "object"
+    },
+    "MusicSearchKind": {
+      "enum": [
+        "tracks",
+        "artists",
+        "albums",
+        "playlists",
+        "lyrics"
+      ],
+      "type": "string"
+    },
+    "MusicSearchResults": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "tracks": {
+              "$ref": "#/definitions/MusicPage%3CTrack%3E"
+            }
+          },
+          "required": [
+            "tracks"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "artists": {
+              "$ref": "#/definitions/MusicPage%3CArtist%3E"
+            }
+          },
+          "required": [
+            "artists"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "albums": {
+              "$ref": "#/definitions/MusicPage%3CAlbum%3E"
+            }
+          },
+          "required": [
+            "albums"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "playlists": {
+              "$ref": "#/definitions/MusicPage%3CPlaylist%3E"
+            }
+          },
+          "required": [
+            "playlists"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "lyrics": {
+              "$ref": "#/definitions/MusicPage%3CTrack%3E"
+            }
+          },
+          "required": [
+            "lyrics"
+          ],
+          "type": "object"
+        }
+      ],
+      "description": "键是请求的 kind（`lyrics` 的结果也是 Track）。"
+    },
+    "MusicSearchSuggestion": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "keyword",
+            "track",
+            "artist",
+            "album"
+          ],
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "text"
+      ],
+      "type": "object"
+    },
     "PlaybackMedia": {
       "additionalProperties": false,
       "properties": {
@@ -1387,6 +3200,64 @@
       ],
       "type": "object"
     },
+    "Playlist": {
+      "additionalProperties": false,
+      "properties": {
+        "artwork": {
+          "$ref": "#/definitions/Artwork"
+        },
+        "context": {
+          "$ref": "#/definitions/Context"
+        },
+        "creatorAvatar": {
+          "$ref": "#/definitions/URLString"
+        },
+        "creatorName": {
+          "type": "string"
+        },
+        "favoriteCount": {
+          "type": "number"
+        },
+        "id": {
+          "type": "string"
+        },
+        "isOwned": {
+          "type": "boolean"
+        },
+        "playCount": {
+          "type": "number"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "title": {
+          "type": "string"
+        },
+        "trackCount": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "$ref": "#/definitions/DateString"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "type": "object"
+    },
+    "PlaylistCollection": {
+      "$ref": "#/definitions/TrackCollection%3CPlaylist%3E"
+    },
+    "PlaylistPage": {
+      "$ref": "#/definitions/MusicPage%3CPlaylist%3E"
+    },
     "Profile": {
       "additionalProperties": false,
       "properties": {
@@ -1404,6 +3275,123 @@
         "name"
       ],
       "type": "object"
+    },
+    "Program": {
+      "additionalProperties": false,
+      "properties": {
+        "anchor": {
+          "$ref": "#/definitions/AnchorRef"
+        },
+        "category": {
+          "type": "string"
+        },
+        "cover": {
+          "$ref": "#/definitions/Cover"
+        },
+        "episodeCount": {
+          "type": "number"
+        },
+        "id": {
+          "type": "string"
+        },
+        "isMembersFree": {
+          "type": "boolean"
+        },
+        "isPaid": {
+          "type": "boolean"
+        },
+        "latestEpisodeTitle": {
+          "type": "string"
+        },
+        "playCount": {
+          "type": "number"
+        },
+        "status": {
+          "$ref": "#/definitions/ProgramStatus"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "status",
+        "isPaid",
+        "isMembersFree"
+      ],
+      "type": "object"
+    },
+    "ProgramCategory": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "type": "object"
+    },
+    "ProgramDetail": {
+      "additionalProperties": false,
+      "properties": {
+        "introduction": {
+          "type": "string"
+        },
+        "isPurchased": {
+          "type": "boolean"
+        },
+        "isSubscribed": {
+          "type": "boolean"
+        },
+        "program": {
+          "$ref": "#/definitions/Program"
+        },
+        "score": {
+          "type": "number"
+        },
+        "subscriberCount": {
+          "type": "number"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "updatedAt": {
+          "$ref": "#/definitions/DateString"
+        }
+      },
+      "required": [
+        "program",
+        "isSubscribed",
+        "isPurchased"
+      ],
+      "type": "object"
+    },
+    "ProgramPage": {
+      "$ref": "#/definitions/AudiobookPage%3CProgram%3E"
+    },
+    "ProgramStatus": {
+      "enum": [
+        "ongoing",
+        "finished",
+        "unknown"
+      ],
+      "type": "string"
     },
     "ProgressEvent": {
       "enum": [
@@ -1462,6 +3450,54 @@
       "required": [
         "rank",
         "label"
+      ],
+      "type": "object"
+    },
+    "Radio": {
+      "additionalProperties": false,
+      "properties": {
+        "artwork": {
+          "$ref": "#/definitions/Artwork"
+        },
+        "context": {
+          "$ref": "#/definitions/Context"
+        },
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "type": "object"
+    },
+    "Ranking": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "programs": {
+          "items": {
+            "$ref": "#/definitions/Program"
+          },
+          "type": "array"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "programs"
       ],
       "type": "object"
     },
@@ -2096,6 +4132,97 @@
       ],
       "type": "object"
     },
+    "StreamRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "quality": {
+          "$ref": "#/definitions/AudioQuality"
+        },
+        "tracks": {
+          "description": "完整的 Track（含 context），按服务给出时原样带回。",
+          "items": {
+            "$ref": "#/definitions/Track"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "tracks",
+        "quality"
+      ],
+      "type": "object"
+    },
+    "StreamResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "results": {
+          "items": {
+            "$ref": "#/definitions/StreamResult"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "results"
+      ],
+      "type": "object"
+    },
+    "StreamResult": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "stream": {
+              "$ref": "#/definitions/TrackStream"
+            }
+          },
+          "required": [
+            "stream"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "message": {
+              "type": "string"
+            },
+            "unavailable": {
+              "$ref": "#/definitions/StreamUnavailableReason"
+            }
+          },
+          "required": [
+            "unavailable"
+          ],
+          "type": "object"
+        }
+      ],
+      "description": "与请求的 tracks 一一对应。"
+    },
+    "StreamUnavailableReason": {
+      "enum": [
+        "requiresLogin",
+        "requiresMembership",
+        "notAvailable"
+      ],
+      "type": "string"
+    },
+    "SubscribeRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "programID": {
+          "type": "string"
+        },
+        "subscribed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "programID",
+        "subscribed"
+      ],
+      "type": "object"
+    },
     "SubtitleTrack": {
       "additionalProperties": false,
       "properties": {
@@ -2155,6 +4282,271 @@
           "type": "object"
         }
       ]
+    },
+    "Toplist": {
+      "additionalProperties": false,
+      "properties": {
+        "artwork": {
+          "$ref": "#/definitions/Artwork"
+        },
+        "context": {
+          "$ref": "#/definitions/Context"
+        },
+        "id": {
+          "type": "string"
+        },
+        "period": {
+          "type": "string"
+        },
+        "preview": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "updateText": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "type": "object"
+    },
+    "ToplistCollection": {
+      "$ref": "#/definitions/TrackCollection%3CToplist%3E"
+    },
+    "ToplistGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "toplists": {
+          "items": {
+            "$ref": "#/definitions/Toplist"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "title",
+        "toplists"
+      ],
+      "type": "object"
+    },
+    "Track": {
+      "additionalProperties": false,
+      "properties": {
+        "access": {
+          "$ref": "#/definitions/TrackAccess"
+        },
+        "album": {
+          "$ref": "#/definitions/AlbumRef"
+        },
+        "artists": {
+          "items": {
+            "$ref": "#/definitions/ArtistRef"
+          },
+          "type": "array"
+        },
+        "context": {
+          "$ref": "#/definitions/Context"
+        },
+        "duration": {
+          "description": "秒。",
+          "type": "number"
+        },
+        "id": {
+          "type": "string"
+        },
+        "musicVideoID": {
+          "type": "string"
+        },
+        "qualities": {
+          "description": "有文件的音质，升序。",
+          "items": {
+            "$ref": "#/definitions/AudioQuality"
+          },
+          "type": "array"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "artists",
+        "duration",
+        "qualities",
+        "access"
+      ],
+      "type": "object"
+    },
+    "TrackAccess": {
+      "additionalProperties": false,
+      "properties": {
+        "isMembersOnly": {
+          "type": "boolean"
+        },
+        "isPlayable": {
+          "type": "boolean"
+        },
+        "isPreviewOnly": {
+          "type": "boolean"
+        },
+        "isUnavailable": {
+          "type": "boolean"
+        },
+        "requiresPurchase": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "isPlayable",
+        "isPreviewOnly",
+        "isMembersOnly",
+        "isUnavailable"
+      ],
+      "type": "object"
+    },
+    "TrackCollection<Playlist>": {
+      "additionalProperties": false,
+      "properties": {
+        "header": {
+          "$ref": "#/definitions/Playlist"
+        },
+        "totalCount": {
+          "description": "比 `tracks` 多时给出。",
+          "type": "number"
+        },
+        "tracks": {
+          "items": {
+            "$ref": "#/definitions/Track"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "header",
+        "tracks"
+      ],
+      "type": "object"
+    },
+    "TrackCollection<Toplist>": {
+      "additionalProperties": false,
+      "properties": {
+        "header": {
+          "$ref": "#/definitions/Toplist"
+        },
+        "totalCount": {
+          "description": "比 `tracks` 多时给出。",
+          "type": "number"
+        },
+        "tracks": {
+          "items": {
+            "$ref": "#/definitions/Track"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "header",
+        "tracks"
+      ],
+      "type": "object"
+    },
+    "TrackDetail": {
+      "additionalProperties": false,
+      "properties": {
+        "awards": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "facts": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "value"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "labels": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "track": {
+          "$ref": "#/definitions/Track"
+        }
+      },
+      "required": [
+        "track"
+      ],
+      "type": "object"
+    },
+    "TrackPage": {
+      "$ref": "#/definitions/MusicPage%3CTrack%3E"
+    },
+    "TrackStream": {
+      "additionalProperties": false,
+      "properties": {
+        "expiresAt": {
+          "$ref": "#/definitions/DateString"
+        },
+        "previewRange": {
+          "description": "试听片段在整曲中的起止秒。",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "quality": {
+          "$ref": "#/definitions/AudioQuality"
+        },
+        "trackID": {
+          "type": "string"
+        },
+        "url": {
+          "$ref": "#/definitions/URLString"
+        }
+      },
+      "required": [
+        "trackID",
+        "url",
+        "quality"
+      ],
+      "type": "object"
     },
     "URLString": {
       "type": "string"

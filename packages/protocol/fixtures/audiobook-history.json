@@ -1,0 +1,27 @@
+[
+  {
+    "program": {
+      "id": "pg1",
+      "title": "示例有声书",
+      "cover": {
+        "template": "https://img.example.com/book/{size}.jpg"
+      },
+      "anchor": {
+        "id": "an1",
+        "name": "示例主播"
+      },
+      "summary": "一本书",
+      "episodeCount": 120,
+      "playCount": 990000,
+      "status": "ongoing",
+      "isPaid": false,
+      "isMembersFree": true,
+      "category": "小说"
+    },
+    "episodeID": "ep2",
+    "episodeTitle": "第 2 集",
+    "position": 300,
+    "duration": 1200,
+    "listenedAt": "2026-11-28T20:00:00.000Z"
+  }
+]

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createServer } from '@iyt-source/kit'
 import { createSampleSource } from './sample-source.ts'
+import { createSampleAudiobookSource, createSampleMusicSource, SAMPLE_EPISODES, SAMPLE_TRACKS } from './sample-audio-source.ts'
 
 export interface FixtureCase {
   name: string
@@ -17,6 +18,8 @@ export interface FixtureCase {
 }
 
 const S = '/iyt/v1/sources/sample'
+const M = '/iyt/v1/audio/samplemusic'
+const B = '/iyt/v1/audio/samplebook'
 
 export const CASES: Omit<FixtureCase, 'status'>[] = [
   { name: 'manifest', method: 'GET', path: '/iyt/v1/manifest', type: 'Manifest' },
@@ -62,6 +65,72 @@ export const CASES: Omit<FixtureCase, 'status'>[] = [
   { name: 'subtitles-cues', method: 'GET', path: `${S}/subtitles/e3/en.asr`, type: 'CueList' },
   { name: 'links-resolve', method: 'POST', path: `${S}/links/resolve`, body: { url: 'https://example.com/watch/v1?t=42' }, type: 'LinkResolution' },
   { name: 'links-resolve-unknown', method: 'POST', path: `${S}/links/resolve`, body: { url: 'https://example.com/about' }, type: 'ErrorBody' },
+  // 音频源（docs/remote-source/AUDIO.md）
+  { name: 'audio-account', method: 'GET', path: `${M}/account`, type: 'AccountState' },
+  { name: 'music-home', method: 'GET', path: `${M}/music/discover/home`, type: 'DiscoverSection[]' },
+  { name: 'music-toplists', method: 'GET', path: `${M}/music/discover/toplists`, type: 'ToplistGroup[]' },
+  { name: 'music-categories', method: 'GET', path: `${M}/music/discover/categories`, type: 'CategoryGroup[]' },
+  { name: 'music-playlists', method: 'GET', path: `${M}/music/discover/playlists?category=pop&page=1`, type: 'PlaylistPage' },
+  { name: 'music-regions', method: 'GET', path: `${M}/music/discover/regions`, type: 'MusicCategory[]' },
+  { name: 'music-new-tracks', method: 'GET', path: `${M}/music/discover/new-tracks?region=cn`, type: 'Track[]' },
+  { name: 'music-new-albums', method: 'GET', path: `${M}/music/discover/new-albums?region=cn&page=1`, type: 'AlbumPage' },
+  { name: 'music-artist-filters', method: 'GET', path: `${M}/music/discover/artist-filters`, type: 'CategoryGroup[]' },
+  { name: 'music-artists', method: 'GET', path: `${M}/music/discover/artists?area=cn&page=1`, type: 'ArtistPage' },
+  { name: 'music-playlist', method: 'GET', path: `${M}/music/playlist?id=p1`, type: 'PlaylistCollection' },
+  { name: 'music-album', method: 'GET', path: `${M}/music/album?id=al1`, type: 'AlbumDetail' },
+  { name: 'music-album-others', method: 'POST', path: `${M}/music/album/others`, body: { album: { id: 'al1', title: '示例专辑', artists: [] } }, type: 'Album[]' },
+  { name: 'music-toplist', method: 'GET', path: `${M}/music/toplist?id=top1&period=2026-11-27`, type: 'ToplistCollection' },
+  { name: 'music-toplist-periods', method: 'GET', path: `${M}/music/toplist/periods?id=top1`, type: 'string[]' },
+  { name: 'music-artist', method: 'GET', path: `${M}/music/artist?id=ar1`, type: 'ArtistDetail' },
+  { name: 'music-artist-tracks', method: 'GET', path: `${M}/music/artist/tracks?id=ar1&order=latest&page=1`, type: 'TrackPage' },
+  { name: 'music-artist-albums', method: 'GET', path: `${M}/music/artist/albums?id=ar1&page=1`, type: 'AlbumPage' },
+  { name: 'music-tracks', method: 'POST', path: `${M}/music/tracks`, body: { tracks: [SAMPLE_TRACKS[0]] }, type: 'Track[]' },
+  { name: 'music-track-similar', method: 'POST', path: `${M}/music/track/similar`, body: { track: SAMPLE_TRACKS[0] }, type: 'Track[]' },
+  { name: 'music-track-detail', method: 'POST', path: `${M}/music/track/detail`, body: { track: SAMPLE_TRACKS[0] }, type: 'TrackDetail' },
+  { name: 'music-search-hot', method: 'GET', path: `${M}/music/search/hot`, type: 'string[]' },
+  { name: 'music-search-suggestions', method: 'GET', path: `${M}/music/search/suggestions?q=shi`, type: 'MusicSearchSuggestion[]' },
+  { name: 'music-search', method: 'GET', path: `${M}/music/search?q=${encodeURIComponent('示例')}&kind=tracks&page=1`, type: 'MusicSearchResults' },
+  { name: 'music-stream-maximum', method: 'GET', path: `${M}/music/stream/maximum`, type: 'MaximumQuality' },
+  { name: 'music-stream', method: 'POST', path: `${M}/music/stream`, body: { tracks: SAMPLE_TRACKS, quality: 'lossless' }, type: 'StreamResponse' },
+  { name: 'music-lyrics', method: 'POST', path: `${M}/music/lyrics`, body: { track: SAMPLE_TRACKS[0] }, type: 'LyricsResponse' },
+  { name: 'music-lyrics-words', method: 'POST', path: `${M}/music/lyrics`, body: { track: SAMPLE_TRACKS[1] }, type: 'LyricsResponse' },
+  { name: 'music-listen', method: 'POST', path: `${M}/music/listen`, body: { track: SAMPLE_TRACKS[0], playedSeconds: 120, startedAt: '2026-11-28T20:00:00.000Z' } },
+  { name: 'music-daily', method: 'GET', path: `${M}/music/recommend/daily`, type: 'PlaylistCollection' },
+  { name: 'music-radar', method: 'GET', path: `${M}/music/recommend/radar?page=1`, type: 'TrackPage' },
+  { name: 'music-radios', method: 'GET', path: `${M}/music/radios`, type: 'CategoryGroup[]' },
+  { name: 'music-radios-featured', method: 'GET', path: `${M}/music/radios/featured`, type: 'Radio[]' },
+  { name: 'music-radios-next', method: 'POST', path: `${M}/music/radios/next`, body: { radio: { id: 'r1', title: '猜你喜欢' } }, type: 'Track[]' },
+  { name: 'music-library-overview', method: 'GET', path: `${M}/music/library/overview`, type: 'LibraryOverview' },
+  { name: 'music-library-liked', method: 'GET', path: `${M}/music/library/liked`, type: 'PlaylistCollection' },
+  { name: 'music-library-playlists', method: 'GET', path: `${M}/music/library/playlists`, type: 'Playlist[]' },
+  { name: 'music-library-favorite-playlists', method: 'GET', path: `${M}/music/library/favorite-playlists?page=1`, type: 'PlaylistPage' },
+  { name: 'music-library-favorite-albums', method: 'GET', path: `${M}/music/library/favorite-albums?page=1`, type: 'AlbumPage' },
+  { name: 'music-library-followed-artists', method: 'GET', path: `${M}/music/library/followed-artists?page=1`, type: 'ArtistPage' },
+  { name: 'music-library-liked-states', method: 'POST', path: `${M}/music/library/liked-states`, body: { tracks: SAMPLE_TRACKS }, type: 'LikedStates' },
+  { name: 'music-library-like', method: 'POST', path: `${M}/music/library/like`, body: { liked: true, tracks: [SAMPLE_TRACKS[1]] } },
+  { name: 'music-comments', method: 'POST', path: `${M}/music/comments`, body: { target: { track: SAMPLE_TRACKS[0] }, order: 'hot' }, type: 'MusicCommentPage' },
+  { name: 'audiobook-home', method: 'GET', path: `${B}/audiobook/discover/home`, type: 'DiscoverShelf[]' },
+  { name: 'audiobook-recommendations', method: 'GET', path: `${B}/audiobook/discover/recommendations`, type: 'Program[]' },
+  { name: 'audiobook-categories', method: 'GET', path: `${B}/audiobook/discover/categories`, type: 'ProgramCategory[]' },
+  { name: 'audiobook-category', method: 'GET', path: `${B}/audiobook/discover/category?id=novel&page=1`, type: 'ProgramPage' },
+  { name: 'audiobook-rankings', method: 'GET', path: `${B}/audiobook/discover/rankings`, type: 'Ranking[]' },
+  { name: 'audiobook-program', method: 'GET', path: `${B}/audiobook/program?id=pg1`, type: 'ProgramDetail' },
+  { name: 'audiobook-episodes', method: 'GET', path: `${B}/audiobook/program/episodes?id=pg1&page=1&size=30&order=ascending`, type: 'AudioEpisodePage' },
+  { name: 'audiobook-episode-location', method: 'GET', path: `${B}/audiobook/episode/location?id=ep40`, type: 'EpisodeLocation' },
+  { name: 'audiobook-anchor', method: 'GET', path: `${B}/audiobook/anchor?id=an1`, type: 'AnchorProfile' },
+  { name: 'audiobook-anchor-programs', method: 'GET', path: `${B}/audiobook/anchor/programs?id=an1&page=1`, type: 'ProgramPage' },
+  { name: 'audiobook-search-hot', method: 'GET', path: `${B}/audiobook/search/hot`, type: 'string[]' },
+  { name: 'audiobook-search-suggestions', method: 'GET', path: `${B}/audiobook/search/suggestions?q=xuan`, type: 'AudiobookSearchSuggestion[]' },
+  { name: 'audiobook-search', method: 'GET', path: `${B}/audiobook/search?q=${encodeURIComponent('悬疑')}&kind=programs&page=1`, type: 'AudiobookSearchResults' },
+  { name: 'audiobook-history', method: 'GET', path: `${B}/audiobook/library/history`, type: 'ListenRecord[]' },
+  { name: 'audiobook-history-delete', method: 'POST', path: `${B}/audiobook/library/history/delete`, body: { record: { program: { id: 'pg1', title: '示例有声书', status: 'ongoing', isPaid: false, isMembersFree: false }, episodeID: 'ep2', episodeTitle: '第 2 集', position: 300, duration: 1200, listenedAt: '2026-11-28T20:00:00.000Z' } } },
+  { name: 'audiobook-subscriptions', method: 'GET', path: `${B}/audiobook/library/subscriptions?page=1`, type: 'ProgramPage' },
+  { name: 'audiobook-subscribe', method: 'POST', path: `${B}/audiobook/library/subscribe`, body: { programID: 'pg1', subscribed: true } },
+  { name: 'audiobook-stream-maximum', method: 'GET', path: `${B}/audiobook/stream/maximum`, type: 'MaximumEpisodeQuality' },
+  { name: 'audiobook-stream', method: 'POST', path: `${B}/audiobook/stream`, body: { episode: SAMPLE_EPISODES[0], quality: 'high' }, type: 'EpisodeStreamResponse' },
+  { name: 'audiobook-stream-unavailable', method: 'POST', path: `${B}/audiobook/stream`, body: { episode: SAMPLE_EPISODES[1], quality: 'high' }, type: 'EpisodeStreamResponse' },
+  { name: 'audiobook-progress', method: 'POST', path: `${B}/audiobook/progress`, body: { episode: SAMPLE_EPISODES[0], startedAt: '2026-11-28T20:00:00.000Z', endedAt: '2026-11-28T20:10:00.000Z', playedSeconds: 600, position: 610 } },
+  { name: 'error-wrong-kind', method: 'GET', path: `${B}/music/discover/home`, type: 'ErrorBody' },
   { name: 'account-logout', method: 'POST', path: `${S}/account/logout`, body: {} },
   { name: 'error-not-found', method: 'GET', path: `${S}/nothing`, type: 'ErrorBody' },
   { name: 'error-bad-request', method: 'GET', path: `${S}/detail?target=oops`, type: 'ErrorBody' },
@@ -77,7 +146,11 @@ export async function buildFixtures(): Promise<{ index: FixtureCase[]; bodies: M
     name: '示例服务',
     dataDir: data,
     version: '0.0.0-fixture',
-    sources: [{ id: 'sample', plugin: createSampleSource() }],
+    sources: [
+      { id: 'sample', plugin: createSampleSource() },
+      { id: 'samplemusic', plugin: createSampleMusicSource(), visibility: 'auto' },
+      { id: 'samplebook', plugin: createSampleAudiobookSource() },
+    ],
     ytdlp: { version: async () => '2026.11.10', peekVersion: () => '2026.11.10' } as never,
   })
   const index: FixtureCase[] = []

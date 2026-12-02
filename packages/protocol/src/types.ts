@@ -2,6 +2,8 @@
 // 字段名与 App 的 VideoSourceAPI 模型一一对应；可选字段可省略。时间是 ISO 8601 字符串，时长是秒，颜色是 #RRGGBB。
 // URL 可以是绝对地址，或相对服务基础地址的路径（"/iyt/v1/..."）。游标（cursor / route）对 App 不透明。
 
+import type { AudioSourceManifest } from './audio.ts'
+
 export const PROTOCOL_VERSION = 1
 export const BASE_PATH = '/iyt/v1'
 export const BONJOUR_TYPE = 'iyt-source'
@@ -47,6 +49,8 @@ export interface Manifest {
   minApp?: string
   server: ServerInfo
   sources: SourceManifest[]
+  /** 音频源（docs/remote-source/AUDIO.md）；旧 App 不认识，忽略。没有音频源时省略。 */
+  audioSources?: AudioSourceManifest[]
 }
 
 export interface ServerInfo {

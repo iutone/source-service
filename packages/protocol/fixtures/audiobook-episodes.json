@@ -1,0 +1,56 @@
+{
+  "episodes": [
+    {
+      "id": "ep1",
+      "programID": "pg1",
+      "programTitle": "示例有声书",
+      "title": "第 1 集",
+      "duration": 1200,
+      "number": 1,
+      "publishedAt": "2026-11-01T00:00:00.000Z",
+      "access": {
+        "isAuthorized": true,
+        "previewDuration": 0,
+        "isPaid": false,
+        "isUnavailable": false
+      },
+      "isVideo": false
+    },
+    {
+      "id": "ep2",
+      "programID": "pg1",
+      "programTitle": "示例有声书",
+      "title": "第 2 集",
+      "duration": 1200,
+      "number": 2,
+      "publishedAt": "2026-11-01T00:00:00.000Z",
+      "access": {
+        "isAuthorized": true,
+        "previewDuration": 0,
+        "isPaid": false,
+        "isUnavailable": false
+      },
+      "isVideo": false
+    },
+    {
+      "id": "ep3",
+      "programID": "pg1",
+      "programTitle": "示例有声书",
+      "title": "第 3 集",
+      "duration": 1200,
+      "number": 3,
+      "publishedAt": "2026-11-01T00:00:00.000Z",
+      "access": {
+        "isAuthorized": false,
+        "previewDuration": 120,
+        "isPaid": true,
+        "isUnavailable": false
+      },
+      "isVideo": false
+    }
+  ],
+  "page": 1,
+  "pageSize": 30,
+  "totalCount": 120,
+  "order": "ascending"
+}

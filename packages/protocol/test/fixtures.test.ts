@@ -14,7 +14,8 @@ ajv.addSchema(schema, 'protocol')
 
 function validator(type: string) {
   const array = type.endsWith('[]')
-  const ref = { $ref: `protocol#/definitions/${array ? type.slice(0, -2) : type}` }
+  const name = array ? type.slice(0, -2) : type
+  const ref = name === 'string' ? { type: 'string' } : { $ref: `protocol#/definitions/${name}` }
   return ajv.compile(array ? { type: 'array', items: ref } : ref)
 }
 
@@ -46,10 +47,12 @@ describe('fixtures', async () => {
     const routes = server.routes
     await server.close()
     rmSync(data, { recursive: true, force: true })
-    const covered = new Set(index.map((entry) => `${entry.method} ${entry.path.split('?')[0].replace('/sources/sample', '/sources/:source').replace(/\/login\/\{loginId\}$/, '/login/:loginId').replace(/\/subtitles\/[^/]+\/[^/]+$/, '/subtitles/:ref/:key')}`))
+    const covered = new Set(index.map((entry) => `${entry.method} ${entry.path.split('?')[0].replace('/sources/sample', '/sources/:source').replace(/\/audio\/sample(music|book)/, '/audio/:source').replace(/\/login\/\{loginId\}$/, '/login/:loginId').replace(/\/subtitles\/[^/]+\/[^/]+$/, '/subtitles/:ref/:key')}`))
     // 不需要 fixture 的：写操作的同类、资源与媒体文件。
     // 原始字节的路由（不是 JSON）：资源、媒体、FairPlay 证书和许可（kit 的 fairplay.test.ts 测）。
-    const exempt = ['/assets/:name', '/media/:token/*', '/fairplay/:ref/cert', '/fairplay/:ref/license', '/drm/:system/:ref/cert', '/drm/:system/:ref/license', '/login/:loginId/cancel', '/actions/dislike', '/actions/coins', '/actions/follow', '/history/clear', 'POST /iyt/v1/sources/:source/actions/favorites']
+    const exempt = ['/assets/:name', '/media/:token/*', '/fairplay/:ref/cert', '/fairplay/:ref/license', '/drm/:system/:ref/cert', '/drm/:system/:ref/license', '/login/:loginId/cancel', '/actions/dislike', '/actions/coins', '/actions/follow', '/history/clear', 'POST /iyt/v1/sources/:source/actions/favorites',
+      // 音频源的登录与视频源同一套实现（视频源的 fixture 已覆盖）。
+      'POST /iyt/v1/audio/:source/account/logout', 'POST /iyt/v1/audio/:source/login/start', 'GET /iyt/v1/audio/:source/login/:loginId', 'POST /iyt/v1/audio/:source/login/cookie']
     const missing = routes
       .filter((route) => route.includes('/iyt/v1/'))
       .filter((route) => !covered.has(route) && !exempt.some((suffix) => route.endsWith(suffix)))

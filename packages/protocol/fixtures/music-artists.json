@@ -1,0 +1,19 @@
+{
+  "items": [
+    {
+      "id": "ar1",
+      "name": "示例歌手",
+      "artwork": {
+        "template": "https://img.example.com/cover/{size}/a1.jpg",
+        "sizes": [
+          150,
+          300,
+          800
+        ]
+      },
+      "fanCount": 5000
+    }
+  ],
+  "hasMore": false,
+  "total": 1
+}
