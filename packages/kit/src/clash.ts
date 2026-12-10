@@ -80,7 +80,7 @@ export class ClashRotator implements NodeRotator {
     const group = proxies[this.options.group]
     if (!group?.all) throw new Error(`Clash 里没有选择组「${this.options.group}」`)
     const exclude = this.options.exclude ?? DEFAULT_EXCLUDE
-    const list = group.all.filter((name) => !NOT_NODES.has(proxies[name]?.type ?? 'Selector') && !exclude.test(name))
+    const list = group.all.filter((name) => !NOT_NODES.has(proxies[name]?.type ?? 'Unknown') && !exclude.test(name))
     for (let i = list.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1))
       ;[list[i], list[j]] = [list[j], list[i]]

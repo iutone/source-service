@@ -10,7 +10,8 @@ let current = 'HK 1'
 const switches: string[] = []
 const proxies = () => ({
   proxies: {
-    IYT: { type: 'Selector', now: current, all: ['HK 1', 'HK 2', 'JP 1', '剩余流量：10G', 'DIRECT', 'Auto'] },
+    IYT: { type: 'Selector', now: current, all: ['HK 1', 'HK 2', 'JP 1', 'US 1', '剩余流量：10G', 'DIRECT', 'Auto'] },
+    // US 1 来自订阅（proxy-provider）：不在 /proxies 的条目里，也算节点。
     'HK 1': { type: 'Shadowsocks' }, 'HK 2': { type: 'Trojan' }, 'JP 1': { type: 'Vmess' },
     '剩余流量：10G': { type: 'Shadowsocks' }, DIRECT: { type: 'Direct' }, Auto: { type: 'URLTest' },
   },
@@ -46,13 +47,13 @@ describe('ClashRotator', () => {
     const rotator = new ClashRotator({ controller, secret: 's3', group: 'IYT' })
     expect(await rotator.rotate(0, 'bot')).toBe(true)
     expect(await rotator.rotate(1, 'bot')).toBe(true)
-    // HK 1 和第一个切到的都在冷却：只剩一个。
-    expect(new Set(switches).size).toBe(2)
-    expect(switches.every((n) => ['HK 2', 'JP 1'].includes(n))).toBe(true)
-    expect(await rotator.rotate(2, 'bot')).toBe(false)
-    expect(rotator.status()).toMatchObject({ group: 'IYT', nodes: 3, switches: 2 })
-    // 第三次：当时用的节点也被限了，三个都在冷却。
-    expect(rotator.status().cooling.map((c) => c.node).sort()).toEqual(['HK 1', 'HK 2', 'JP 1'])
+    expect(await rotator.rotate(2, 'bot')).toBe(true)
+    expect(new Set(switches).size).toBe(3)
+    expect(switches.every((n) => ['HK 2', 'JP 1', 'US 1'].includes(n))).toBe(true)
+    expect(await rotator.rotate(3, 'bot')).toBe(false)
+    expect(rotator.status()).toMatchObject({ group: 'IYT', nodes: 4, switches: 3 })
+    // 最后一次：当时用的节点也被限了，四个都在冷却。
+    expect(rotator.status().cooling.map((c) => c.node).sort()).toEqual(['HK 1', 'HK 2', 'JP 1', 'US 1'])
   })
 
   it('switches once for requests limited at the same time', async () => {
@@ -91,7 +92,7 @@ describe('ExitPool with a rotating exit', () => {
     const failure = await exits.run('ytdlp', async () => { throw new Error('not a bot') },
       () => '要求验证不是机器人', '等 {minutes} 分钟').catch((e) => e)
     expect(failure).toMatchObject({ code: 'throttled' })
-    expect(switches).toHaveLength(2)
+    expect(switches).toHaveLength(3)
     expect(exits.status().ytdlp[0].coolingUntil).toBeDefined()
   })
 })
