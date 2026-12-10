@@ -26,7 +26,13 @@ export interface Config {
    * 按用途的上游代理出口（SERVER.md §18）：`pools` 里每个用途一组代理地址，按顺序用，被平台限流的冷却
    * `cooldownMinutes` 分钟后再用。
    */
-  exits?: { cooldownMinutes?: number; pools?: Record<string, string[]> }
+  exits?: {
+    cooldownMinutes?: number
+    /** 用途 → 出口，按顺序。出口是代理地址，或 `{ proxy, clashGroup }`：Clash 里一个选择组的端口，被限时换组里的节点（§18.4）。 */
+    pools?: Record<string, (string | { proxy: string; clashGroup?: string })[]>
+    /** Clash 的管理接口（换节点用）。 */
+    clash?: { controller: string; secret?: string; exclude?: string; nodeCooldownMinutes?: number }
+  }
   sources: SourceConfig[]
   /** 配置文件所在目录之外的数据目录（server.json、各源存储、插件）。 */
   dataDir: string

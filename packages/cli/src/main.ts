@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Agent, EnvHttpProxyAgent, ProxyAgent, setGlobalDispatcher } from 'undici'
-import { advertise, createServer, ExitPool, YtDlp, type Logger } from '@iyt-source/kit'
+import { advertise, ClashRotator, createServer, ExitPool, YtDlp, type Exit, type Logger } from '@iyt-source/kit'
 import { check } from './check.ts'
 import { loadConfig, saveVisibility } from './config.ts'
 import { loadPlugin, pluginsDir } from './plugins.ts'
@@ -38,14 +38,42 @@ async function serve(args: string[]) {
       log.error(`源 ${source.id}（${source.plugin}）加载失败`, { error: String(error) })
     }
   }
-  // 每个出口一个代理 agent（同一地址在几个用途里共用一个）。
+  // 每个出口一个代理 agent（同一地址在几个用途里共用一个）；Clash 选择组的出口另有换节点的 rotator（每组一个）。
   const agents = new Map<string, ProxyAgent>()
-  const pools = Object.fromEntries(Object.entries(config.exits?.pools ?? {}).map(([purpose, urls]) => [purpose, (urls ?? []).map((url) => {
+  const rotators = new Map<string, ClashRotator>()
+  const clash = config.exits?.clash
+  const exitFor = (entry: string | { proxy: string; clashGroup?: string }): Exit => {
+    const url = typeof entry === 'string' ? entry : entry.proxy
+    const group = typeof entry === 'string' ? undefined : entry.clashGroup
     if (!agents.has(url)) agents.set(url, new ProxyAgent({ uri: url, maxHeaderSize }))
-    return { url, dispatcher: agents.get(url) }
-  })]))
+    const exit: Exit = { url, dispatcher: agents.get(url) }
+    if (group) {
+      if (!clash?.controller) throw new Error('exits 里用了 clashGroup，但没配 exits.clash.controller')
+      if (!rotators.has(group)) {
+        rotators.set(group, new ClashRotator({
+          controller: clash.controller, secret: clash.secret, group,
+          exclude: clash.exclude ? new RegExp(clash.exclude, 'i') : undefined,
+          cooldownMs: clash.nodeCooldownMinutes ? clash.nodeCooldownMinutes * 60_000 : undefined,
+          dispatcher: new Agent({ maxHeaderSize }), log,
+        }))
+      }
+      exit.rotator = rotators.get(group)
+      exit.renew = () => {
+        const fresh = new ProxyAgent({ uri: url, maxHeaderSize })
+        agents.set(url, fresh)
+        return fresh
+      }
+    }
+    return exit
+  }
+  const pools = Object.fromEntries(Object.entries(config.exits?.pools ?? {}).map(([purpose, entries]) => [purpose, (entries ?? []).map(exitFor)]))
   const exits = new ExitPool({ pools, cooldownMs: (config.exits?.cooldownMinutes ?? 30) * 60_000, log })
-  if (agents.size > 0) log.info('出口池', { pools: Object.fromEntries(Object.entries(pools).map(([p, list]) => [p, list.map((e) => e.url)])) })
+  if (agents.size > 0) {
+    log.info('出口池', {
+      pools: Object.fromEntries(Object.entries(pools).map(([p, list]) => [p, list.map((e) => e.rotator ? `${e.url}（${e.rotator.status().group}）` : e.url)])),
+    })
+  }
+  await Promise.all([...rotators.values()].map((r) => r.prime()))
   const ytdlp = new YtDlp({ binary: config.ytdlp?.path, updateCommand: config.ytdlp?.update, args: config.ytdlp?.args })
   const server = await createServer({
     name: config.name,

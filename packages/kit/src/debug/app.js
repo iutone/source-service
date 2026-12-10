@@ -930,9 +930,9 @@ const ConsoleView = {
 
 const LogView = {
   template: `<div><template v-if="exitRows.length"><h1 class="page-title">出口</h1>
-    <p class="muted">按用途的上游代理出口：被平台限流的冷却后换下一个（SERVER.md §18）</p>
+    <p class="muted">按用途的上游代理出口：被平台限流的冷却后换下一个；Clash 组的出口先换组里的节点（SERVER.md §18）</p>
     <table><tr><th>用途</th><th>出口</th><th>状态</th><th>被限次数</th><th>最近一次被限</th><th>最近成功</th></tr>
-      <tr v-for="e in exitRows" :key="e.purpose + e.url"><td>{{ e.purpose }}</td><td class="mono">{{ e.url }}</td>
+      <tr v-for="e in exitRows" :key="e.purpose + e.url"><td>{{ e.purpose }}</td><td class="mono">{{ e.url }}<div v-if="e.rotation" class="muted" style="font-family:inherit">Clash 组「{{ e.rotation.group }}」：{{ e.rotation.node || '—' }}（{{ e.rotation.nodes }} 个节点，换过 {{ e.rotation.switches }} 次<template v-if="e.rotation.cooling.length">，{{ e.rotation.cooling.length }} 个在冷却</template>）</div></td>
         <td :class="{ error: e.coolingUntil }">{{ e.coolingUntil ? '冷却到 ' + new Date(e.coolingUntil).toLocaleTimeString() : '可用' }}</td>
         <td>{{ e.limited }}</td><td>{{ e.lastFailureAt ? new Date(e.lastFailureAt).toLocaleTimeString() + ' ' + e.lastFailure : '' }}</td>
         <td class="muted">{{ e.lastSuccessAt ? new Date(e.lastSuccessAt).toLocaleTimeString() : '' }}</td></tr></table></template>

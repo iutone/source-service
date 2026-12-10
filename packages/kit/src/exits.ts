@@ -1,7 +1,9 @@
 // 出口池（SERVER.md §18）：同一台服务手里有几个固定的上游代理出口（比如代理软件里各绑一个节点的端口），
 // 按用途分组。请求按顺序用第一个没在冷却的出口；平台按 IP 限流（YouTube 的字幕 429、yt-dlp 的「不是机器人」验证）时
 // 把那个出口冷却一段时间、换下一个；都在冷却就报 `throttled`。每个请求单独指定出口，不改任何全局状态，
-// 正在播放的流不受影响。没配某个用途时照旧走全局代理（`HTTPS_PROXY`）。
+// 正在播放的流不受影响。没配某个用途时照旧走全局代理（`HTTPS_PROXY`）。出口是 Clash 选择组的端口时，被限先换组里的
+// 节点（clash.ts），节点都在冷却才冷却整个出口。
+import type { NodeRotator, NodeRotatorStatus } from './clash.ts'
 import { SourceError } from './errors.ts'
 import type { Logger } from './plugin.ts'
 
@@ -9,6 +11,12 @@ import type { Logger } from './plugin.ts'
 export interface Exit {
   url: string
   dispatcher?: unknown
+  /**
+   * 出口背后能换节点（Clash 的选择组，§18.4）：被限时先换节点重试，节点都在冷却才冷却整个出口。
+   */
+  rotator?: NodeRotator
+  /** 换节点后造一个新的 dispatcher（旧的保持着走旧节点的长连接）。 */
+  renew?: () => unknown
 }
 
 export interface ExitStatus {
@@ -20,6 +28,8 @@ export interface ExitStatus {
   lastSuccessAt?: string
   /** 被限次数（服务启动以来）。 */
   limited: number
+  /** 能换节点的出口：组、当前节点、冷却的节点。 */
+  rotation?: NodeRotatorStatus
 }
 
 export interface ExitPoolOptions {
@@ -109,6 +119,25 @@ export class ExitPool {
     if (recovered) this.log?.info('出口恢复', { exit: exit.url, purpose })
   }
 
+  /** 一个出口一次请求里最多换几次节点。 */
+  private static readonly ROTATIONS = 6
+
+  /**
+   * 出口被限：能换节点就换（返回 true，用新节点重试），否则冷却整个出口（false，换下一个出口）。
+   */
+  private async onLimited(purpose: string, exit: Exit, seen: number, reason: string, rotations: number): Promise<boolean> {
+    if (exit.rotator && rotations < ExitPool.ROTATIONS && (await exit.rotator.rotate(seen, reason))) {
+      const state = this.state(exit.url)
+      state.lastFailure = reason
+      state.lastFailureAt = this.now()
+      state.limited += 1
+      if (exit.renew) exit.dispatcher = exit.renew()
+      return true
+    }
+    this.limited(purpose, exit, reason)
+    return false
+  }
+
   /** 都在冷却时的错误。 */
   throttled(purpose: string, message: string): SourceError {
     const wait = this.soonest(purpose)
@@ -128,23 +157,26 @@ export class ExitPool {
     if (exits.length === 0) throw this.throttled(purpose, throttledMessage)
     let last: Response | undefined
     for (const exit of exits) {
-      let response: Response
-      try {
-        response = await fetch(input, { ...init, dispatcher: exit.dispatcher } as RequestInit)
-      } catch (error) {
-        if (init.signal?.aborted) throw error
-        // 出口本身连不上（代理挂了）：也冷却，换下一个。
-        this.limited(purpose, exit, `连不上：${String(error).slice(0, 120)}`)
-        continue
+      for (let rotations = 0; ; rotations++) {
+        const seen = exit.rotator?.generation ?? 0
+        let response: Response
+        try {
+          response = await fetch(input, { ...init, dispatcher: exit.dispatcher } as RequestInit)
+        } catch (error) {
+          if (init.signal?.aborted) throw error
+          // 出口本身连不上（代理挂了）：冷却，换下一个（换节点没用）。
+          this.limited(purpose, exit, `连不上：${String(error).slice(0, 120)}`)
+          break
+        }
+        if (isLimited(response)) {
+          last = response
+          await response.body?.cancel().catch(() => {})
+          if (await this.onLimited(purpose, exit, seen, `HTTP ${response.status}`, rotations)) continue
+          break
+        }
+        this.succeeded(purpose, exit)
+        return response
       }
-      if (isLimited(response)) {
-        this.limited(purpose, exit, `HTTP ${response.status}`)
-        last = response
-        await response.body?.cancel().catch(() => {})
-        continue
-      }
-      this.succeeded(purpose, exit)
-      return response
     }
     if (last && this.available(purpose).length === 0) throw this.throttled(purpose, throttledMessage)
     throw this.throttled(purpose, throttledMessage)
@@ -161,15 +193,19 @@ export class ExitPool {
     if (exits.length === 0) throw this.throttled(purpose, throttledMessage)
     let lastError: unknown
     for (const exit of exits) {
-      try {
-        const result = await work(exit)
-        this.succeeded(purpose, exit)
-        return result
-      } catch (error) {
-        const reason = isLimited(error)
-        if (!reason) throw error
-        this.limited(purpose, exit, reason)
-        lastError = error
+      for (let rotations = 0; ; rotations++) {
+        const seen = exit.rotator?.generation ?? 0
+        try {
+          const result = await work(exit)
+          this.succeeded(purpose, exit)
+          return result
+        } catch (error) {
+          const reason = isLimited(error)
+          if (!reason) throw error
+          lastError = error
+          if (await this.onLimited(purpose, exit, seen, reason, rotations)) continue
+          break
+        }
       }
     }
     if (this.available(purpose).length === 0) throw this.throttled(purpose, throttledMessage)
@@ -189,6 +225,7 @@ export class ExitPool {
         lastFailureAt: iso(state.lastFailureAt),
         lastSuccessAt: iso(state.lastSuccessAt),
         limited: state.limited,
+        rotation: exit.rotator?.status(),
       }
     })]))
   }
