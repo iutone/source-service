@@ -102,7 +102,7 @@ export function programDetail(id: string, data: any): ProgramDetail {
   return detail
 }
 
-/** 一集：`mobile/v1/album/track` 的列表项，或搜索的声音结果。 */
+/** 一集：`mobile/others/ca/album/track` 的列表项（没有 `orderNo`，集号由调用方按位置补），或搜索的声音结果。 */
 export function episode(json: any, programFallback?: string): AudioEpisode | undefined {
   if (!json || typeof json !== 'object') return undefined
   const id = idOf(json.trackId) ?? idOf(json.id)

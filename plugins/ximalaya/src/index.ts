@@ -185,13 +185,27 @@ export function createXimalayaSource(options: XimalayaOptions = {}): AudiobookSo
     return programDetail(id, data)
   }
 
-  /** 声音列表用移动站的（网页的 `album/v1/getTracksList` 要风控的 `xm-sign`）。 */
+  /**
+   * 声音列表用 `mobile/others/ca/album/track/<专辑>/<正序>/<页>/<每页>`（网页的 `album/v1/getTracksList` 要风控的
+   * `xm-sign`；`mobile/v1/album/track` 自 2026-12 起对所有专辑都回 `924 已下架`）。它不给 `orderNo`，集号按位置算。
+   */
   async function episodes(programID: string, page: number, pageSize: number, order: EpisodeOrder, ctx: Ctx): Promise<AudioEpisodePage> {
-    const data = (await use(ctx).get(HOST.mobile, '/mobile/v1/album/track', {
-      albumId: programID, pageId: String(page), pageSize: String(pageSize), isAsc: order === 'ascending' ? 'true' : 'false',
-    }, ctx.signal))?.data ?? {}
-    const items = list(data.list).map((json) => episode(json, programID)).filter((e): e is AudioEpisode => e !== undefined)
-    return { episodes: items, page, pageSize, totalCount: int(data.totalCount) ?? items.length, order }
+    const ascending = order === 'ascending'
+    const tracks = (await use(ctx).get(HOST.mobile,
+      `/mobile/others/ca/album/track/${encodeURIComponent(programID)}/${ascending}/${page}/${pageSize}`, {}, ctx.signal))?.tracks ?? {}
+    const rows = list(tracks.list)
+    const total = int(tracks.totalCount) ?? rows.length
+    const items: AudioEpisode[] = []
+    rows.forEach((json, index) => {
+      const item = episode(json, programID)
+      if (!item) return
+      if (item.number === undefined) {
+        const offset = (page - 1) * pageSize + index
+        item.number = ascending ? offset + 1 : total - offset
+      }
+      items.push(item)
+    })
+    return { episodes: items, page, pageSize, totalCount: total, order }
   }
 
   /** `track/simple` 的 `position`：这集在专辑里第几页（每页 30），按专辑自己的顺序（`sort` 0）或倒序。 */
