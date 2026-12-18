@@ -175,7 +175,8 @@ export function player(answer: Json): Player {
   return {
     status,
     reason,
-    botCheck: status === 'LOGIN_REQUIRED' && /bot/i.test(reason ?? ''),
+    // In the answer's language: "…not a bot", "…不是聊天机器人", "…不是機器人".
+    botCheck: status === 'LOGIN_REQUIRED' && /bot|机器人|機器人/i.test(reason ?? ''),
     title: nonEmpty(details.title),
     lengthSeconds: int(details.lengthSeconds),
     isLive: details.isLive === true,
